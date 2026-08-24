@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "magudb.hyprmon",
+  "name": "Hyprmon",
+  "version": "1.0.0",
+  "author": "magudb",
+  "description": "Hyprland monitor status with hyprmon profile switching: shows connected monitors in the bar, click opens the profile selector TUI",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "omarchy-plugin/HyprmonWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Hyprmon",
+    "description": "Shows connected monitors; click to open the hyprmon profile selector",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "binary": "waybar-hyprmon-widget",
+      "interval": 10
+    },
+    "schema": [
+      { "key": "binary", "type": "string", "label": "Binary" },
+      { "key": "interval", "type": "number", "label": "Interval (seconds)" },
+      { "key": "launcher", "type": "string", "label": "TUI launcher" }
+    ]
+  }
+}

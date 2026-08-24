@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "bar": {
+    "layout": {
+      "right": [
+        { "id": "omarchy.tray" },
+        { "id": "omarchy.agents" },
+        { "id": "omarchy.bluetooth" },
+        { "id": "omarchy.network" },
+        { "id": "omarchy.audio" },
+        { "id": "omarchy.monitor" },
+        { "id": "magudb.hyprmon", "binary": "waybar-hyprmon-widget", "interval": 10 },
+        { "id": "omarchy.power" }
+      ]
+    }
+  }
+}
