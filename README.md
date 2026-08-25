@@ -1,15 +1,27 @@
 # waybar-hyprmon-widget
 
-A Waybar widget for Hyprland that displays monitor information and provides an interactive TUI for managing hyprmon profiles.
+A Hyprland monitor profile manager: a status widget for your bar and an
+interactive TUI for switching hyprmon profiles.
+
+The bar widget works with **Waybar** (as a custom JSON module) and with
+**Omarchy 4**'s Quickshell bar (as a shell plugin — see below — or as a
+built-in `command` module, no plugin required).
 
 ## Features
 
 - 🖥️ **Monitor Detection**: Automatically detects and displays connected monitors
-- 📊 **Real-time Status**: Shows current monitor configuration in Waybar
+- 📊 **Real-time Status**: Shows current monitor configuration in the bar
 - 🎯 **Profile Management**: Interactive TUI for selecting and applying hyprmon profiles
 - ⚡ **Fast Switching**: Quick profile switching with keyboard shortcuts or mouse
 - 🎨 **Beautiful Interface**: Styled with Lip Gloss for a modern terminal UI
 - 🐧 **Linux Native**: Built specifically for Hyprland on Linux
+
+## Prerequisites
+
+- **Hyprland**: The window manager this widget is designed for
+- **hyprctl**: Hyprland's control utility (comes with Hyprland)
+- **hyprmon**: Monitor profile management tool for Hyprland
+- A bar that can run custom modules: **Waybar** or the **Omarchy 4** Quickshell bar
 
 ## Installation
 
@@ -19,12 +31,12 @@ Download the latest binary from the [releases page](../../releases):
 
 ```bash
 # For x86_64 systems
-wget https://github.com/yourusername/waybar-hyprmon-widget/releases/latest/download/waybar-hyprmon-widget_Linux_x86_64.tar.gz
+wget https://github.com/magudb/waybar-hyprmon-widget/releases/latest/download/waybar-hyprmon-widget_Linux_x86_64.tar.gz
 tar -xzf waybar-hyprmon-widget_Linux_x86_64.tar.gz
 sudo mv waybar-hyprmon-widget /usr/local/bin/
 
 # For ARM64 systems
-wget https://github.com/yourusername/waybar-hyprmon-widget/releases/latest/download/waybar-hyprmon-widget_Linux_arm64.tar.gz
+wget https://github.com/magudb/waybar-hyprmon-widget/releases/latest/download/waybar-hyprmon-widget_Linux_arm64.tar.gz
 tar -xzf waybar-hyprmon-widget_Linux_arm64.tar.gz
 sudo mv waybar-hyprmon-widget /usr/local/bin/
 ```
@@ -32,20 +44,96 @@ sudo mv waybar-hyprmon-widget /usr/local/bin/
 ### From Source
 
 ```bash
-git clone https://github.com/yourusername/waybar-hyprmon-widget.git
+git clone https://github.com/magudb/waybar-hyprmon-widget.git
 cd waybar-hyprmon-widget
 go build -o waybar-hyprmon-widget .
 sudo mv waybar-hyprmon-widget /usr/local/bin/
 ```
 
-## Prerequisites
+## Omarchy 4 (Quickshell bar)
 
-- **Hyprland**: The window manager this widget is designed for
-- **hyprctl**: Hyprland's control utility (comes with Hyprland)
-- **hyprmon**: Monitor profile management tool for Hyprland
-- **Waybar**: The status bar where this widget will be displayed
+Omarchy 4 replaced Waybar with the Quickshell-based `omarchy-shell` bar. This
+repository is an **Omarchy shell plugin**: the `manifest.json` at the
+repository root declares a bar widget that polls the binary and opens the TUI
+on click — the same behavior as the Waybar module.
 
-## Usage
+### Install
+
+```bash
+git clone https://github.com/magudb/waybar-hyprmon-widget.git
+cd waybar-hyprmon-widget
+./install-omarchy.sh
+```
+
+The script builds the binary into `~/.local/bin` (which must be on the
+shell's PATH) and registers this repository as the `magudb.hyprmon` plugin:
+
+- `./install-omarchy.sh` — adds the plugin from the git remote (or upstream)
+- `./install-omarchy.sh --local` — registers this checkout itself
+- `./install-omarchy.sh --url <repo>` — build here, add the plugin from another repo
+
+Or do it by hand:
+
+```bash
+go build -o waybar-hyprmon-widget .
+install -Dm0755 ./waybar-hyprmon-widget ~/.local/bin/
+omarchy plugin add https://github.com/magudb/waybar-hyprmon-widget --enable --yes
+```
+
+After enabling, the widget appears in the bar's right section. Drag it to
+reorder it.
+
+### Widget settings
+
+The widget polls the binary on an interval and opens the TUI through the
+shell's TUI launcher. All of it can be overridden inline in
+`~/.config/omarchy/shell.json` (see `omarchy-shell.example.json` for the
+full layout):
+
+```json
+{ "id": "magudb.hyprmon", "binary": "waybar-hyprmon-widget", "interval": 10 }
+```
+
+| Setting    | Default                         | Meaning                                          |
+|------------|---------------------------------|--------------------------------------------------|
+| `binary`   | `waybar-hyprmon-widget`         | Executable to poll (and to run `tui` on click)  |
+| `interval` | `10`                            | Poll interval in seconds (minimum 1)             |
+| `launcher` | `omarchy-launch-or-focus-tui`   | Launcher used to open the TUI in a terminal      |
+
+While the binary is missing or failing, the widget hides itself after a few
+failed polls and keeps retrying more slowly, so it reappears on its own once
+the binary is installed or Hyprland is back.
+
+### Alternative: no plugin (built-in command module)
+
+If you would rather not register a plugin, the Omarchy bar also understands
+plain waybar-style command modules — the binary is a drop-in for that:
+
+```json
+{
+  "id": "hyprmon",
+  "type": "command",
+  "exec": "waybar-hyprmon-widget",
+  "interval": 10,
+  "onClick": "omarchy-launch-or-focus-tui waybar-hyprmon-widget tui"
+}
+```
+
+Put this under `bar.layout.<section>` in `shell.json`. The only difference
+from the plugin: you manage the module entry in `shell.json` yourself, and
+there is no inline per-widget settings UI.
+
+### Troubleshooting
+
+- **Widget not in the bar**: check `omarchy plugin list` (the plugin must be
+  enabled) and that `waybar-hyprmon-widget` runs from a plain login shell —
+  it should print one JSON line. After copying the plugin in manually, run
+  `omarchy-shell shell rescanPlugins`.
+- **Widget appears then disappears**: the binary is failing; run
+  `waybar-hyprmon-widget` by hand to see why (hyprmon missing, Hyprland down,
+  ...).
+
+## Waybar
 
 ### Waybar Configuration
 
@@ -86,10 +174,10 @@ Add styling to your Waybar CSS (`~/.config/waybar/style.css`):
 }
 ```
 
-### Command Line Usage
+## Command line usage
 
 ```bash
-# Display current monitor information (JSON output for Waybar)
+# Display current monitor information (JSON output for the bar)
 waybar-hyprmon-widget
 
 # Launch interactive profile selector
@@ -137,7 +225,7 @@ Click to open profile selector
 ### Building
 
 ```bash
-git clone https://github.com/yourusername/waybar-hyprmon-widget.git
+git clone https://github.com/magudb/waybar-hyprmon-widget.git
 cd waybar-hyprmon-widget
 go mod download
 go build -o waybar-hyprmon-widget .
@@ -146,18 +234,24 @@ go build -o waybar-hyprmon-widget .
 ### Testing
 
 ```bash
-# Run tests
+# Go tests
 go test -v ./...
 
-# Run linting
+# Linting
 golangci-lint run
 
 # Check formatting
-go fmt ./...
+gofmt -s -l .
 
-# Static analysis
-staticcheck ./...
+# Omarchy plugin manifest validation (mirrors the shell's rules)
+bash scripts/validate-manifest.sh
+
+# Bar widget output-parsing tests (node, no QML runtime needed)
+node scripts/test-model.mjs
 ```
+
+The Omarchy plugin code lives in `omarchy-plugin/`; `HyprmonModel.js` is
+deliberately Qt-free so its parsing logic is unit testable under node.
 
 ### Release
 
