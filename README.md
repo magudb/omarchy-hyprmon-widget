@@ -253,14 +253,45 @@ node scripts/test-model.mjs
 The Omarchy plugin code lives in `omarchy-plugin/`; `HyprmonModel.js` is
 deliberately Qt-free so its parsing logic is unit testable under node.
 
+### Continuous Integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs three jobs on every push to
+`master` and on all pull requests:
+
+- **Lint** – `gofmt -s`, `golangci-lint`, `shellcheck` (install and
+  validation scripts), `node --check` for the plugin JS, manifest
+  validation, and a JSON syntax check of the root-level `.json` files.
+- **Test** – `go vet`, the Go test suite, the node plugin-model tests, a
+  full build, and a `--help` smoke test of the binary.
+- **Package Omarchy plugin** – builds a
+  `magudb.hyprmon-v<version>.tar.gz` source tarball (manifest, plugin,
+  shell example, install script, README) plus a `sha256` checksum, uploaded
+  as workflow artifacts.
+
+The full Quickshell bar-widget contract tests cannot run in CI (they need a
+live Wayland compositor), so the plugin's parsing logic is covered by the node
+tests and the QML is validated by the shell at load time.
+
 ### Release
 
-Releases are automatically created using GoReleaser when a new tag is pushed:
+Releases are published by GitHub Actions (`.github/workflows/release.yml`)
+when a GitHub release is created:
+
+- **GoReleaser** builds and uploads the `waybar-hyprmon-widget` binaries
+  (linux/amd64 and linux/arm64) plus `checksums.txt`.
+- **Package Omarchy plugin** builds
+  `magudb.hyprmon-v<version>.tar.gz` with the manifest version synced to
+  the release tag, plus a `sha256` checksum, uploaded as release assets.
+
+To cut a release:
 
 ```bash
 git tag v1.0.0
 git push origin v1.0.0
 ```
+
+then create a release for that tag in the GitHub UI (or with
+`gh release create`).
 
 ## Dependencies
 
